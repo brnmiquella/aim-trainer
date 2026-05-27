@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AIM TRAINER</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="bg-grid"></div>
+
+<main class="menu-wrap">
+  <h1 class="logo">AIM <em>TRAINER</em></h1>
+  <p class="tagline">treine sua mira — domine a arena</p>
+
+  <div class="field">
+    <label class="field-label" for="nick">Apelido</label>
+    <input
+      id="nick"
+      class="nick-input"
+      type="text"
+      placeholder="SEU NICK"
+      maxlength="20"
+      autocomplete="off"
+      spellcheck="false"
+    >
+  </div>
+
+  <div class="mode-section">
+    <span class="section-label">Selecionar modo</span>
+    <div class="mode-grid">
+      <div class="mode-card" data-mode="precision">
+        <div class="mode-icon">◎</div>
+        <div class="mode-name">Precision</div>
+        <div class="mode-desc">Alvos grandes, 2s de vida. Zero erro.</div>
+      </div>
+      <div class="mode-card" data-mode="reflex">
+        <div class="mode-icon">⚡</div>
+        <div class="mode-name">Reflex</div>
+        <div class="mode-desc">Alvos pequenos, 0.8s. Velocidade pura.</div>
+      </div>
+      <div class="mode-card" data-mode="moving">
+        <div class="mode-icon">⊕</div>
+        <div class="mode-name">Moving</div>
+        <div class="mode-desc">Múltiplos alvos em movimento.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sens-row">
+    <span class="field-label">SENSIBILIDADE DO MOUSE</span>
+    <div class="sens-ctrl">
+      <span class="sens-tag">LENTO</span>
+      <input type="range" id="sens" class="sens-slider" min="0.1" max="3" step="0.1" value="1.0">
+      <span class="sens-tag">RÁPIDO</span>
+      <span class="sens-val" id="sens-val">1.0x</span>
+    </div>
+  </div>
+
+  <div class="menu-actions">
+    <button class="btn btn-primary" id="btn-play" disabled>JOGAR</button>
+    <a href="leaderboard.html" class="link-board">▸ VER RANKING</a>
+  </div>
+</main>
+
+<script>
+  const nickEl   = document.getElementById('nick');
+  const btnPlay  = document.getElementById('btn-play');
+  const cards    = document.querySelectorAll('.mode-card');
+  let mode = '';
+
+  function check() {
+    btnPlay.disabled = !(nickEl.value.trim() && mode);
+  }
+
+  nickEl.addEventListener('input', check);
+
+  cards.forEach(c => {
+    c.addEventListener('click', () => {
+      cards.forEach(x => x.classList.remove('sel'));
+      c.classList.add('sel');
+      mode = c.dataset.mode;
+      check();
+    });
+  });
+
+  btnPlay.addEventListener('click', () => {
+    if (btnPlay.disabled) return;
+    sessionStorage.setItem('nickname', nickEl.value.trim());
+    sessionStorage.setItem('mode', mode);
+    window.location.href = 'game.html';
+  });
+
+  nickEl.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !btnPlay.disabled) btnPlay.click();
+  });
+
+  // Sensitivity
+  const sensEl  = document.getElementById('sens');
+  const sensVal = document.getElementById('sens-val');
+  const savedSens = localStorage.getItem('sensitivity') || '1.0';
+  sensEl.value = savedSens;
+  sensVal.textContent = parseFloat(savedSens).toFixed(1) + 'x';
+
+  sensEl.addEventListener('input', () => {
+    const v = parseFloat(sensEl.value).toFixed(1);
+    sensVal.textContent = v + 'x';
+    localStorage.setItem('sensitivity', v);
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AIM TRAINER — Ranking</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="bg-grid"></div>
+
+<main class="board-wrap">
+  <div class="board-header">
+    <div class="board-title">RANKING <em>GLOBAL</em></div>
+    <button class="btn btn-primary" onclick="location.href='index.html'"
+      style="flex:none;padding:10px 20px;font-size:10px;letter-spacing:3px;">
+      ▸ JOGAR
+    </button>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" data-mode="precision">PRECISION</button>
+    <button class="tab"        data-mode="reflex">REFLEX</button>
+    <button class="tab"        data-mode="moving">MOVING</button>
+  </div>
+
+  <table class="board-table">
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>APELIDO</th>
+        <th>SCORE</th>
+        <th>ACC</th>
+        <th>DATA</th>
+      </tr>
+    </thead>
+    <tbody id="tbody">
+      <tr><td colspan="5" class="empty">Carregando...</td></tr>
+    </tbody>
+  </table>
+</main>
+
+<script>
+  const tabs  = document.querySelectorAll('.tab');
+  const tbody = document.getElementById('tbody');
+  const MEDALS = ['gold', 'silver', 'bronze'];
+
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, m =>
+      ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])
+    );
+  }
+
+  async function load(mode) {
+    tbody.innerHTML = '<tr><td colspan="5" class="empty">Carregando...</td></tr>';
+    try {
+      const rows = await fetch('/api/scores/' + mode).then(r => r.json());
+
+      if (!rows.length) {
+        tbody.innerHTML = '<tr><td colspan="5" class="empty">Nenhuma pontuação ainda — seja o primeiro!</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = rows.map((r, i) => `
+        <tr>
+          <td><span class="rank-num ${MEDALS[i] || ''}">${i + 1}º</span></td>
+          <td>${esc(r.nickname)}</td>
+          <td><span class="rank-score">${r.score}</span></td>
+          <td class="rank-acc">${r.accuracy}%</td>
+          <td style="color:var(--gray);font-size:11px;">${r.created_at}</td>
+        </tr>
+      `).join('');
+    } catch {
+      tbody.innerHTML = '<tr><td colspan="5" class="empty">Erro ao carregar — tente novamente.</td></tr>';
+    }
+  }
+
+  tabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      tabs.forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+      load(tab.dataset.mode);
+    });
+  });
+
+  load('precision');
+</script>
+</body>
+</html>
